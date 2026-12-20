@@ -9,4 +9,4 @@ and exact duplicates dropped, keeping the first occurrence in original order
 (single pass, one hash-set lookup per row; plain LF input skips the CRLF
 stripping pass). One trailing empty line is ignored and every
 output line ends with a newline.
-Run: `node main.mjs < input.csv`
+Run: `node main.ts < input.csv`

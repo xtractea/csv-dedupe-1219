@@ -11,14 +11,27 @@ const lines = text.includes('\r')
 // A single trailing empty line (the final newline) is ignored.
 if (lines[lines.length - 1] === '') lines.pop();
 
+// Header-only input needs no dedupe set at all.
+if (lines.length <= 1) {
+  process.stdout.write(lines.length ? lines[0] + '\n' : '');
+  process.exit(0);
+}
+
 const seen = new Set();
-const kept = [lines[0]];
+// Lazy copy: until the first duplicate appears every row is kept, so the
+// original lines array is already the answer and no second array is built.
+let kept = null;
 for (let i = 1; i < lines.length; i++) {
   const row = lines[i];
   // One hash lookup per row instead of has()+add(): the set only grows
   // when the row is new, which is exactly the keep condition.
   const sizeBefore = seen.size;
   seen.add(row);
-  if (seen.size !== sizeBefore) kept.push(row);
+  if (seen.size !== sizeBefore) {
+    if (kept) kept.push(row);
+  } else if (!kept) {
+    // First duplicate at i: rows before it were all unique and kept.
+    kept = lines.slice(0, i);
+  }
 }
-process.stdout.write(kept.join('\n') + '\n');
+process.stdout.write((kept ?? lines).join('\n') + '\n');
